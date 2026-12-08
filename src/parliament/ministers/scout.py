@@ -220,6 +220,60 @@ class ScoutMinister:
                     )
             except Exception:
                 pass
+        if "oven-sh/bun" in q or ("bun" in q and "release" in q):
+            url = "https://api.github.com/repos/oven-sh/bun/releases?per_page=8"
+            try:
+                resp = httpx.get(url, timeout=15.0, headers={"User-Agent": "ParliamentDistillMine/0.1.0"})
+                if resp.status_code == 200:
+                    rels = [
+                        f"{r.get('tag_name')} (published_at={r.get('published_at')})"
+                        for r in resp.json()[:8]
+                    ]
+                    out.append(
+                        ScoutBrief(
+                            market_address=market.market_address,
+                            source_url="https://github.com/oven-sh/bun/releases",
+                            title="Oven-sh/Bun Official GitHub Releases",
+                            raw_excerpt="Latest Bun GitHub releases: " + "; ".join(rels),
+                            requires_browser_capture=False,
+                        )
+                    )
+            except Exception:
+                pass
+        if "nodejs.org" in q or "node.js" in q:
+            url = "https://nodejs.org/dist/index.json"
+            try:
+                resp = httpx.get(url, timeout=15.0, headers={"User-Agent": "ParliamentDistillMine/0.1.0"})
+                if resp.status_code == 200:
+                    vers = [f"{r.get('version')} (date={r.get('date')})" for r in resp.json()[:8]]
+                    out.append(
+                        ScoutBrief(
+                            market_address=market.market_address,
+                            source_url=url,
+                            title="Node.js Official Distribution Index",
+                            raw_excerpt="Latest Node.js releases in dist/index.json: " + "; ".join(vers),
+                            requires_browser_capture=False,
+                        )
+                    )
+            except Exception:
+                pass
+        if "noaa swpc" in q or "k-index" in q:
+            url = "https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json"
+            try:
+                resp = httpx.get(url, timeout=15.0, headers={"User-Agent": "ParliamentDistillMine/0.1.0"})
+                if resp.status_code == 200:
+                    rows = resp.json()[-10:]
+                    out.append(
+                        ScoutBrief(
+                            market_address=market.market_address,
+                            source_url=url,
+                            title="NOAA SWPC Planetary K-Index Feed",
+                            raw_excerpt="Latest NOAA SWPC Kp entries: " + str(rows),
+                            requires_browser_capture=False,
+                        )
+                    )
+            except Exception:
+                pass
         return out
 
     def _search_rss(self, market: MarketInfo, max_results: int = 2) -> List[ScoutBrief]:

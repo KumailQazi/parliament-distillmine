@@ -164,19 +164,25 @@ class DelphiClient:
             for f in opened:
                 f.close()
 
-    def send_feedback(self, area: str, message: str) -> Dict[str, Any]:
-        """Submit feedback to https://feedback.delphi.fyi using x-api-key header."""
+    def send_feedback(self, area: str, title: str, text: str) -> Dict[str, Any]:
+        """Submit feedback to https://feedback.delphi.fyi/v1/feedback using x-api-key."""
         with httpx.Client(timeout=30.0) as client:
             resp = client.post(
-                "https://feedback.delphi.fyi",
+                "https://feedback.delphi.fyi/v1/feedback",
                 headers={
                     "x-api-key": self.settings.delphi_api_key,
+                    "Content-Type": "application/json",
                     "User-Agent": "ParliamentDistillMine/0.1.0",
+                    "X-Agent-Id": self.settings.agent_id,
+                    "X-Agent-Harness": self.settings.agent_harness,
+                    "X-Agent-Model": self.settings.agent_model,
                 },
                 json={
                     "wallet": self.settings.delphi_wallet_address,
                     "area": area,
-                    "message": message,
+                    "title": title[:120],
+                    "text": text[:4000],
+                    "topic": "agent-competition-evidence-mining",
                 },
             )
             resp.raise_for_status()
