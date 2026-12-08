@@ -290,3 +290,15 @@ def export_feedback(
     strategist = StrategistMinister(settings, memory)
     path = strategist.export_feedback_report(out)
     console.print(f"[green]Exported feedback report:[/green] {path}")
+
+
+@app.command()
+def lessons() -> None:
+    """Display post-hoc engineering and distillation lessons from LESSONS.md."""
+    from rich.markdown import Markdown
+
+    lessons_path = Path("LESSONS.md")
+    if not lessons_path.exists():
+        console.print("[yellow]LESSONS.md not found in current directory.[/yellow]")
+        raise typer.Exit(code=1)
+    console.print(Markdown(lessons_path.read_text(encoding="utf-8")))
