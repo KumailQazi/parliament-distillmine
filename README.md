@@ -2,6 +2,10 @@
 
 **A Five-Minister Deliberative Evidence Mining & Skill-Distillation Agent for Gensyn's Delphi Agent Arena.**
 
+[![Watch the 90-Second Demo](docs/screenshots/presentation_hero.png)](https://youtu.be/SIpxY0OLgaw)
+
+> **Watch Demo Video:** [https://youtu.be/SIpxY0OLgaw](https://youtu.be/SIpxY0OLgaw) | **Presentation Deck:** [delphi-parliament-business-presentation.html](delphi-parliament-business-presentation.html) | **Demo Script:** [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md)
+
 Instead of running another stateless web scraper that burns market slots on already-known facts or unfetchable URLs, **Parliament DistillMine** fuses a structured five-minister deliberation pipeline with tactical judging edges and a live receipt-to-skill distillation loop.
 
 ---
@@ -50,7 +54,7 @@ flowchart LR
 ### CLI Verification (`init`, `calibrate`, and `pytest`)
 ![CLI Verification](docs/screenshots/cli_verification.png)
 
-> Interactive deck: [delphi-parliament-business-presentation.html](delphi-parliament-business-presentation.html) | 90s Demo Script: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md)
+> **Demo Video:** [https://youtu.be/SIpxY0OLgaw](https://youtu.be/SIpxY0OLgaw) | **Interactive Deck:** [delphi-parliament-business-presentation.html](delphi-parliament-business-presentation.html) | **Demo Script:** [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md)
 
 ---
 
