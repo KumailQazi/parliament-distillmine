@@ -162,7 +162,7 @@ class ScoutMinister:
         return out
 
     def _search_official_apis(self, market: MarketInfo) -> List[ScoutBrief]:
-        """Direct zero-key official APIs for specialized markets (e.g., Elexon Insights)."""
+        """Direct zero-key official APIs for specialized markets."""
         q = market.question.lower()
         out: List[ScoutBrief] = []
         if "elexon" in q or "indo" in q or "bmrs" in q:
@@ -178,6 +178,43 @@ class ScoutMinister:
                             source_url=url,
                             title="Elexon Insights BMRS Demand Outturn Summary",
                             raw_excerpt=snippet,
+                            requires_browser_capture=False,
+                        )
+                    )
+            except Exception:
+                pass
+        if "wikipedia" in q and "siteinfo" in q:
+            url = "https://en.wikipedia.org/w/api.php?action=query&meta=siteinfo&siprop=statistics&format=json"
+            try:
+                resp = httpx.get(url, timeout=15.0, headers={"User-Agent": "ParliamentDistillMine/0.1.0"})
+                if resp.status_code == 200:
+                    stats = resp.json().get("query", {}).get("statistics", {})
+                    out.append(
+                        ScoutBrief(
+                            market_address=market.market_address,
+                            source_url=url,
+                            title="English Wikipedia Live Siteinfo Statistics API",
+                            raw_excerpt=f"Live Wikipedia siteinfo statistics: articles={stats.get('articles')}, pages={stats.get('pages')}, edits={stats.get('edits')}.",
+                            requires_browser_capture=False,
+                        )
+                    )
+            except Exception:
+                pass
+        if "kubernetes" in q and "release" in q:
+            url = "https://api.github.com/repos/kubernetes/kubernetes/releases?per_page=8"
+            try:
+                resp = httpx.get(url, timeout=15.0, headers={"User-Agent": "ParliamentDistillMine/0.1.0"})
+                if resp.status_code == 200:
+                    rels = [
+                        f"{r.get('tag_name')} (prerelease={r.get('prerelease')}, published_at={r.get('published_at')})"
+                        for r in resp.json()[:8]
+                    ]
+                    out.append(
+                        ScoutBrief(
+                            market_address=market.market_address,
+                            source_url="https://github.com/kubernetes/kubernetes/releases",
+                            title="Kubernetes Official GitHub Releases",
+                            raw_excerpt="Latest Kubernetes GitHub releases: " + "; ".join(rels),
                             requires_browser_capture=False,
                         )
                     )

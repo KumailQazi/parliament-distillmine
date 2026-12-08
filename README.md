@@ -47,7 +47,13 @@ flowchart LR
 
 ---
 
-## Screenshots & Live Verification
+## Live Verification
+
+### Live Delphi Mainnet Submission Receipt
+![Live Delphi Submission Receipt](docs/screenshots/live_receipt.png)
+
+### CLI & Test Suite Verification (`init`, `calibrate`, and `21 passed`)
+![CLI Verification](docs/screenshots/cli_verification.png)
 
 ### Five-Minister Pipeline & Use Cases
 ![Parliament Pipeline](docs/screenshots/presentation_pipeline.png)
@@ -55,9 +61,6 @@ flowchart LR
 
 ### Basic-Fetch Bypass Evidence Capture (Live Elexon Insights Market)
 ![Evidence Capture Sample](docs/screenshots/evidence_capture_sample.png)
-
-### CLI Verification (`init`, `calibrate`, and `pytest`)
-![CLI Verification](docs/screenshots/cli_verification.png)
 
 > **Demo Video:** [https://youtu.be/SIpxY0OLgaw](https://youtu.be/SIpxY0OLgaw) | **Pitch Deck:** [docs/index.html](docs/index.html) | **Results:** [RESULTS.md](RESULTS.md) | **Lessons:** [LESSONS.md](LESSONS.md) | **Feedback:** [FEEDBACK.md](FEEDBACK.md)
 
@@ -161,5 +164,9 @@ uv run parliament export-feedback --out artifacts/arena_feedback_report.md
 │       ├── ratelimit.py                # Per-domain & per-API token buckets
 │       └── retry.py                    # Exponential backoff, circuit breaker & DLQ
 └── tests/
-    └── test_memory_and_gates.py        # Core pipeline & utility unit tests
+    ├── test_credibility.py             # 5-tier domain taxonomy & ccTLD tests
+    ├── test_memory_and_gates.py        # Pipeline, dedupe, stance lock, NIM & Scout tests
+    ├── test_resilience.py              # Token bucket, circuit breaker & DLQ tests
+    ├── test_strategist.py              # EV market scoring & slot-cap tests
+    └── test_translate.py               # Translation entity-alignment tests
 ```

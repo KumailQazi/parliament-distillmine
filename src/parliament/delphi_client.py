@@ -139,11 +139,12 @@ class DelphiClient:
             raise
 
     def _post_submission(self, bundle: EvidenceBundle, include_files: bool) -> Dict[str, Any]:
-        data = {
+        data: Dict[str, Any] = {
             "marketAddress": bundle.market_address,
             "note": bundle.note_markdown,
-            "links": json.dumps(bundle.links),
         }
+        if bundle.links:
+            data["links"] = bundle.links if len(bundle.links) > 1 else bundle.links[0]
         files = []
         opened = []
         try:
