@@ -52,7 +52,7 @@ flowchart LR
 ### Live Delphi Mainnet Submission Receipt
 ![Live Delphi Submission Receipt](docs/screenshots/live_receipt.png)
 
-### CLI & Test Suite Verification (`init`, `calibrate`, and `21 passed`)
+### CLI & Test Suite Verification (`init`, `calibrate`, and `24 passed`)
 ![CLI Verification](docs/screenshots/cli_verification.png)
 
 ### Five-Minister Pipeline & Use Cases
@@ -164,6 +164,7 @@ uv run parliament export-feedback --out artifacts/arena_feedback_report.md
 │       ├── ratelimit.py                # Per-domain & per-API token buckets
 │       └── retry.py                    # Exponential backoff, circuit breaker & DLQ
 └── tests/
+    ├── test_capture_fallback.py        # Basic-Fetch Bypass fallback & 3-item cap tests
     ├── test_credibility.py             # 5-tier domain taxonomy & ccTLD tests
     ├── test_memory_and_gates.py        # Pipeline, dedupe, stance lock, NIM & Scout tests
     ├── test_resilience.py              # Token bucket, circuit breaker & DLQ tests

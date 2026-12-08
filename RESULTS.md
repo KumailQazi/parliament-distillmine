@@ -12,7 +12,7 @@ This log records verified runs from `parliament init`, `parliament calibrate`, a
 | **Delphi Evidence Terms** | `PASS` | `v2026-11-18` accepted via `POST /v1/terms/acceptance` |
 | **LLM Verification Engine** | `PASS` | `nvidia/nemotron-3.5-bolt-e4b` (NVIDIA NIM, `enable_thinking: False` JSON mode) |
 | **Headless Capture** | `PASS` | Playwright Chromium (`evidence_capture.png` with URL + UTC timestamp banner) |
-| **Unit Test Suite** | `PASS` | `uv run --no-sync pytest -v` → **21 passed across 5 modules, 0 warnings** |
+| **Unit Test Suite** | `PASS` | `uv run --no-sync pytest -v` → **24 passed across 6 modules, 0 warnings** |
 
 ---
 
