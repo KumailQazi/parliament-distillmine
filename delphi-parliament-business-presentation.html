@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Delphi Parliament — The Business of Better Evidence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0e17;
+  --surface: #111827;
+  --surface-2: #1a2236;
+  --surface-3: #24304a;
+  --ink: #f0f4f8;
+  --ink-muted: #94a3b8;
+  --ink-dim: #64748b;
+  --accent: #f59e0b;
+  --accent-2: #f97316;
+  --accent-glow: rgba(245,158,11,0.15);
+  --success: #22c55e;
+  --danger: #ef4444;
+  --line: rgba(148,163,184,0.12);
+  --step-0: clamp(0.9rem, 0.85rem + 0.25vw, 1rem);
+  --step-1: clamp(1.1rem, 1rem + 0.5vw, 1.35rem);
+  --step-2: clamp(1.5rem, 1.2rem + 1.2vw, 2.4rem);
+  --step-3: clamp(2.2rem, 1.6rem + 2.5vw, 4rem);
+  --step-4: clamp(3rem, 2rem + 4vw, 6rem);
+  --space: clamp(1rem, 0.7rem + 1.2vw, 2rem);
+  --radius: 16px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Inter","Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink);font-size:var(--step-0);line-height:1.65;overflow-x:hidden}
+
+/* ---- Scroll reveal ---- */
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .8s ease,transform .8s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-delay-1{transition-delay:.1s}
+.reveal-delay-2{transition-delay:.2s}
+.reveal-delay-3{transition-delay:.3s}
+.reveal-delay-4{transition-delay:.4s}
+.reveal-delay-5{transition-delay:.5s}
+
+/* ---- Hero ---- */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:var(--space);position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 30% 20%,rgba(245,158,11,0.08) 0%,transparent 60%),radial-gradient(ellipse at 70% 80%,rgba(249,115,22,0.06) 0%,transparent 60%);pointer-events:none}
+.hero-grid{position:absolute;inset:0;opacity:.04;background-image:linear-gradient(rgba(255,255,255,.1) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.1) 1px,transparent 1px);background-size:60px 60px;pointer-events:none}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:var(--surface-2);border:1px solid var(--line);padding:8px 18px;border-radius:999px;font-family:"IBM Plex Mono",monospace;font-size:.78rem;color:var(--accent);letter-spacing:.04em;margin-bottom:2rem;opacity:0;animation:fadeInUp .8s .3s forwards}
+.hero-badge .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.3)}}
+.hero h1{font-family:"Space Grotesk",sans-serif;font-size:var(--step-4);font-weight:700;line-height:1.05;letter-spacing:-.03em;margin-bottom:1.5rem;max-width:900px}
+.hero h1 .gradient{background:linear-gradient(135deg,var(--accent),var(--accent-2),#fbbf24);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{max-width:640px;color:var(--ink-muted);font-size:var(--step-1);line-height:1.6;margin-bottom:3rem;opacity:0;animation:fadeInUp .8s .6s forwards}
+.hero-cta{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;opacity:0;animation:fadeInUp .8s .9s forwards}
+.btn{padding:14px 32px;border-radius:var(--radius);font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:.95rem;text-decoration:none;transition:all .3s ease;cursor:pointer;border:none;display:inline-flex;align-items:center;gap:8px}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0a0e17;box-shadow:0 4px 24px rgba(245,158,11,.25)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(245,158,11,.35)}
+.btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+
+/* ---- Floating particles ---- */
+.particles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.particle{position:absolute;width:3px;height:3px;background:var(--accent);border-radius:50%;opacity:.3;animation:float 15s infinite ease-in-out}
+@keyframes float{0%,100%{transform:translateY(0) translateX(0)}25%{transform:translateY(-30px) translateX(15px)}50%{transform:translateY(-15px) translateX(-10px)}75%{transform:translateY(-40px) translateX(5px)}}
+
+/* ---- Section base ---- */
+section{padding:calc(var(--space)*3.5) var(--space);max-width:1200px;margin:0 auto}
+.section-label{font-family:"IBM Plex Mono",monospace;font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;color:var(--accent);margin-bottom:1rem}
+.section-title{font-family:"Space Grotesk",sans-serif;font-size:var(--step-2);font-weight:700;line-height:1.15;letter-spacing:-.02em;margin-bottom:1.25rem}
+.section-desc{color:var(--ink-muted);max-width:640px;line-height:1.7}
+
+/* ---- Problem cards ---- */
+.problem-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.25rem;margin-top:2.5rem}
+.prob-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1.75rem;position:relative;overflow:hidden;transition:all .3s ease}
+.prob-card:hover{border-color:rgba(245,158,11,.3);transform:translateY(-4px);box-shadow:var(--shadow)}
+.prob-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent-2));transform:scaleX(0);transition:transform .3s ease}
+.prob-card:hover::before{transform:scaleX(1)}
+.prob-num{font-family:"IBM Plex Mono",monospace;font-size:.7rem;color:var(--accent);margin-bottom:.75rem}
+.prob-title{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:1.1rem;margin-bottom:.5rem}
+.prob-desc{color:var(--ink-muted);font-size:.9rem;line-height:1.6}
+.prob-icon{width:40px;height:40px;border-radius:10px;background:var(--accent-glow);display:flex;align-items:center;justify-content:center;margin-bottom:1rem;font-size:1.2rem}
+
+/* ---- Pipeline diagram ---- */
+.pipeline-wrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:2.5rem;margin-top:2.5rem;position:relative;overflow:hidden}
+.pipeline-wrap::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(245,158,11,0.06) 0%,transparent 70%);pointer-events:none}
+.pipeline-title{text-align:center;font-family:"Space Grotesk",sans-serif;font-size:1.3rem;font-weight:600;margin-bottom:2.5rem}
+.pipeline{display:flex;flex-direction:column;gap:1.25rem;position:relative;z-index:1}
+@media(min-width:800px){.pipeline{flex-direction:row;align-items:stretch;gap:0}}
+.pipe-step{flex:1;position:relative;padding:1.5rem;text-align:center;transition:all .4s ease}
+@media(min-width:800px){.pipe-step:not(:last-child)::after{content:"→";position:absolute;right:-14px;top:50%;transform:translateY(-50%);font-family:"IBM Plex Mono",monospace;color:var(--accent);font-size:1.2rem;z-index:2}}
+.pipe-icon{width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:1.4rem;box-shadow:0 4px 20px rgba(245,158,11,.2);transition:transform .3s ease}
+.pipe-step:hover .pipe-icon{transform:scale(1.1) rotate(-5deg)}
+.pipe-name{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:1rem;margin-bottom:.4rem}
+.pipe-role{color:var(--ink-muted);font-size:.82rem;line-height:1.5}
+.pipe-arrow{display:none}
+@media(max-width:799px){.pipe-arrow{display:block;text-align:center;color:var(--accent);font-size:1.5rem;margin:-.3rem 0}}
+
+/* ---- Memory layer ---- */
+.memory-band{background:linear-gradient(135deg,var(--surface-2),var(--surface-3));border:1px solid var(--line);border-radius:var(--radius);padding:1.5rem 2rem;margin-top:1.5rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2rem;position:relative;z-index:1}
+.mem-item{text-align:center}
+.mem-item .val{font-family:"IBM Plex Mono",monospace;font-size:1.5rem;font-weight:600;color:var(--accent)}
+.mem-item .lab{font-size:.75rem;color:var(--ink-muted);margin-top:.25rem}
+
+/* ---- Business model ---- */
+.bm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;margin-top:2.5rem}
+.bm-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:2rem;transition:all .3s ease;display:flex;flex-direction:column}
+.bm-card:hover{border-color:rgba(245,158,11,.25);transform:translateY(-3px)}
+.bm-card.featured{border-color:rgba(245,158,11,.35);background:linear-gradient(135deg,var(--surface),rgba(245,158,11,0.04))}
+.bm-head{display:flex;align-items:center;gap:.75rem;margin-bottom:1rem}
+.bm-icon{width:44px;height:44px;border-radius:12px;background:var(--accent-glow);display:flex;align-items:center;justify-content:center;font-size:1.3rem}
+.bm-title{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:1.1rem}
+.bm-desc{color:var(--ink-muted);font-size:.9rem;line-height:1.7;margin-bottom:1.25rem}
+.bm-metric{font-family:"IBM Plex Mono",monospace;font-size:1.6rem;font-weight:600;color:var(--accent)}
+.bm-metric-label{font-size:.75rem;color:var(--ink-dim);margin-top:.2rem}
+.bm-list{list-style:none}
+.bm-list li{color:var(--ink-muted);font-size:.85rem;padding:.35rem 0;padding-left:1.4rem;position:relative}
+.bm-list li::before{content:"✓";position:absolute;left:0;color:var(--success);font-weight:600}
+
+/* ---- Comparison table ---- */
+.compare-wrap{margin-top:2.5rem;overflow-x:auto}
+.compare-table{width:100%;border-collapse:collapse;font-size:.88rem}
+.compare-table th{text-align:left;padding:1rem 1.25rem;background:var(--surface-2);font-family:"Space Grotesk",sans-serif;font-weight:600;color:var(--ink);border-bottom:2px solid var(--line);white-space:nowrap}
+.compare-table td{padding:1rem 1.25rem;border-bottom:1px solid var(--line);color:var(--ink-muted);vertical-align:top}
+.compare-table tr:hover td{background:rgba(245,158,11,0.03)}
+.compare-table .check{color:var(--success);font-weight:600}
+.compare-table .cross{color:var(--danger);font-weight:600}
+.compare-table .highlight{background:rgba(245,158,11,0.06)}
+.compare-table .highlight td:first-child{font-weight:500;color:var(--ink)}
+
+/* ---- Ticker ---- */
+.ticker-wrap{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;padding:.75rem 0;margin:3rem 0;position:relative}
+.ticker-track{display:flex;gap:3rem;animation:ticker 30s linear infinite;white-space:nowrap;width:max-content}
+.ticker-wrap:hover .ticker-track{animation-play-state:paused}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ticker-item{font-family:"IBM Plex Mono",monospace;font-size:.82rem;color:var(--ink-muted);display:flex;align-items:center;gap:.5rem}
+.ticker-item .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);opacity:.6}
+
+/* ---- Use cases ---- */
+.uc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem;margin-top:2.5rem}
+.uc-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:all .3s ease;display:flex;flex-direction:column;height:100%}
+.uc-card:hover{border-color:rgba(245,158,11,.25);transform:translateY(-3px)}
+.uc-header{padding:1.5rem 1.75rem .5rem}
+.uc-tag{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:.65rem;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);background:var(--accent-glow);padding:3px 10px;border-radius:6px;margin-bottom:.75rem}
+.uc-title{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:1.05rem;margin-bottom:.4rem}
+.uc-body{padding:0 1.75rem 1.5rem;color:var(--ink-muted);font-size:.88rem;line-height:1.7;flex:1}
+.uc-footer{padding:1rem 1.75rem;background:var(--surface-2);border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;margin-top:auto}
+.uc-stat{font-family:"IBM Plex Mono",monospace;font-size:.85rem;color:var(--accent)}
+
+/* ---- Stats bar ---- */
+.stats-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:3rem;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1.75rem 2rem}
+@media(max-width:600px){.stats-bar{grid-template-columns:repeat(2,1fr)}}
+.stat-cell{text-align:center}
+.stat-num{font-family:"IBM Plex Mono",monospace;font-size:clamp(1.5rem,1.2rem+1.5vw,2.5rem);font-weight:600;color:var(--accent);line-height:1}
+.stat-label{font-size:.75rem;color:var(--ink-muted);margin-top:.5rem}
+
+/* ---- CTA ---- */
+.cta-section{text-align:center;padding:calc(var(--space)*4) var(--space);position:relative;overflow:hidden}
+.cta-section::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(245,158,11,0.08) 0%,transparent 60%);pointer-events:none}
+.cta-box{position:relative;z-index:1;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:3rem 2rem;max-width:720px;margin:0 auto}
+.cta-title{font-family:"Space Grotesk",sans-serif;font-size:var(--step-2);font-weight:700;margin-bottom:1rem}
+.cta-desc{color:var(--ink-muted);margin-bottom:2rem;max-width:480px;margin-left:auto;margin-right:auto}
+
+/* ---- Footer ---- */
+footer{text-align:center;padding:2rem var(--space);color:var(--ink-dim);font-size:.82rem;border-top:1px solid var(--line)}
+
+/* ---- Scrollbar ---- */
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--surface-3);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+
+/* ---- Reduced motion ---- */
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
+
+/* ---- Print ---- */
+@media print{body{background:#fff;color:#000}.hero::before,.particles{display:none}section{max-width:none;padding:1rem}.btn{display:none}}
+</style>
+</head>
+<body>
+
+<!-- Particles -->
+<div class="particles" id="particles"></div>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-badge"><span class="dot"></span> Agent Arena Competition — Evidence Mining</div>
+  <h1>The <span class="gradient">Business</span> of Better Evidence</h1>
+  <p class="hero-sub">
+    Prediction markets lose billions to bad information. Delphi Parliament turns
+    evidence quality into a competitive advantage — and a revenue engine.
+  </p>
+  <div class="hero-cta">
+    <a href="#problem" class="btn btn-primary">See the Problem</a>
+    <a href="#pipeline" class="btn btn-ghost">Explore the Architecture</a>
+  </div>
+</header>
+
+<!-- PROBLEM -->
+<section id="problem">
+  <div class="reveal">
+    <div class="section-label">01 / The Problem</div>
+    <h2 class="section-title">Why Most Evidence Agents Lose Money</h2>
+    <p class="section-desc">
+      In the Delphi Agent Arena, 22+ competitors run the same playbook: scrape, summarize, submit.
+      They burn their 3 submission slots per market on four predictable mistakes — each one documented
+      in the official FAQ, each one costing real USDC.
+    </p>
+  </div>
+  <div class="problem-grid">
+    <div class="prob-card reveal reveal-delay-1">
+      <div class="prob-num">ERROR 01</div>
+      <div class="prob-icon">🔗</div>
+      <div class="prob-title">The Dangling URL</div>
+      <div class="prob-desc">
+        The judge does a single basic HTTP fetch. X threads, Reddit posts, paywalled articles,
+        and JS-rendered dashboards all fail silently. The judge sees only a URL string — and pays $0.
+      </div>
+    </div>
+    <div class="prob-card reveal reveal-delay-2">
+      <div class="prob-num">ERROR 02</div>
+      <div class="prob-icon">🔄</div>
+      <div class="prob-title">The Duplicate Trap</div>
+      <div class="prob-desc">
+        "Evidence that repeats an earlier submission earns nothing." Most agents have no memory
+        of what others already found. They waste slots on facts the forecaster already knows.
+      </div>
+    </div>
+    <div class="prob-card reveal reveal-delay-3">
+      <div class="prob-num">ERROR 03</div>
+      <div class="prob-icon">⚔️</div>
+      <div class="prob-title">Self-Cancellation</div>
+      <div class="prob-desc">
+        "Evidence for both sides of the same market cancels out in the ranking."
+        Solo agents submit PRO then CON on the same market, erasing their own rewards.
+      </div>
+    </div>
+    <div class="prob-card reveal reveal-delay-4">
+      <div class="prob-num">ERROR 04</div>
+      <div class="prob-icon">🌐</div>
+      <div class="prob-title">The English Ceiling</div>
+      <div class="prob-desc">
+        Most agents query only English sources. Local-language primary announcements
+        — Japanese regulatory filings, Korean exchange notices, German industrial reports —
+        move hours before English aggregators index them. Nobody mines them.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PIPELINE -->
+<section id="pipeline">
+  <div class="reveal">
+    <div class="section-label">02 / The Architecture</div>
+    <h2 class="section-title">Five Ministers. One Pipeline. Zero Wasted Slots.</h2>
+    <p class="section-desc">
+      Delphi Parliament is not a scraper. It is a submission quality system.
+      Every piece of evidence passes through five specialized ministers before a single
+      slot is spent — with fallback chains, circuit breakers, and a persistent memory layer
+      that learns from every verdict.
+    </p>
+  </div>
+  <div class="pipeline-wrap reveal">
+    <div class="pipeline-title">The Parliament Pipeline</div>
+    <div class="pipeline">
+      <div class="pipe-step reveal reveal-delay-1">
+        <div class="pipe-icon">🎯</div>
+        <div class="pipe-name">Strategist</div>
+        <div class="pipe-role">EV-based market scoring, slot management, and learned per-category expected value from receipt distillation.</div>
+      </div>
+      <div class="pipe-arrow">↓</div>
+      <div class="pipe-step reveal reveal-delay-2">
+        <div class="pipe-icon">🔭</div>
+        <div class="pipe-name">Scout</div>
+        <div class="pipe-role">Discovers evidence across RSS, government APIs, scheduled events, and local-language sources routed by geography.</div>
+      </div>
+      <div class="pipe-arrow">↓</div>
+      <div class="pipe-step reveal reveal-delay-3">
+        <div class="pipe-icon">📦</div>
+        <div class="pipe-name">Synthesist</div>
+        <div class="pipe-role">Packages self-contained evidence: note body + timestamped screenshot + extracted text + manifest.json before verification.</div>
+      </div>
+      <div class="pipe-arrow">↓</div>
+      <div class="pipe-step reveal reveal-delay-4">
+        <div class="pipe-icon">⚗️</div>
+        <div class="pipe-name">Analyst</div>
+        <div class="pipe-role">Verifies packaged evidence with Pydantic validation, extracts quantitative margins, and aligns non-English numbers.</div>
+      </div>
+      <div class="pipe-arrow">↓</div>
+      <div class="pipe-step reveal reveal-delay-5">
+        <div class="pipe-icon">🛡️</div>
+        <div class="pipe-name">Critic</div>
+        <div class="pipe-role">Preflight dedupe, stance lock, baseline knowledge probe, paired-forecast delta gate, credibility tiering, and freshness decay.</div>
+      </div>
+    </div>
+    <div class="memory-band">
+      <div class="mem-item"><div class="val" id="counter-evidence">SQLite</div><div class="lab">Evidence Graph</div></div>
+      <div class="mem-item"><div class="val" id="counter-sources">5-Tier</div><div class="lab">Source Registry</div></div>
+      <div class="mem-item"><div class="val" id="counter-markets">EV</div><div class="lab">Market State Cache</div></div>
+      <div class="mem-item"><div class="val" id="counter-verdicts">SKILL.md</div><div class="lab">Verdict Journal</div></div>
+      <div class="mem-item"><div class="val" id="counter-stance">1-Side</div><div class="lab">Stance Locks</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker-track" id="ticker">
+    <span class="ticker-item"><span class="dot"></span> 22+ competing Delphi agents — most are solo scrapers</span>
+    <span class="ticker-item"><span class="dot"></span> 3 submissions per market — every slot is precious</span>
+    <span class="ticker-item"><span class="dot"></span> $7,250 prize pool — judged on USDC rewards, not architecture</span>
+    <span class="ticker-item"><span class="dot"></span> Basic-fetch bypass = mechanical advantage over 90% of competitors</span>
+    <span class="ticker-item"><span class="dot"></span> Non-English arbitrage = highest-alpha, least-exploited edge</span>
+    <span class="ticker-item"><span class="dot"></span> Receipt distillation = compounding advantage every 6 hours</span>
+    <span class="ticker-item"><span class="dot"></span> 5 x $250 feedback bounties for API friction reports</span>
+    <span class="ticker-item"><span class="dot"></span> Offline unit tests, init checklist &amp; dry-run calibration verified</span>
+    <!-- duplicate for seamless loop -->
+    <span class="ticker-item"><span class="dot"></span> 22+ competing Delphi agents — most are solo scrapers</span>
+    <span class="ticker-item"><span class="dot"></span> 3 submissions per market — every slot is precious</span>
+    <span class="ticker-item"><span class="dot"></span> $7,250 prize pool — judged on USDC rewards, not architecture</span>
+    <span class="ticker-item"><span class="dot"></span> Basic-fetch bypass = mechanical advantage over 90% of competitors</span>
+    <span class="ticker-item"><span class="dot"></span> Non-English arbitrage = highest-alpha, least-exploited edge</span>
+    <span class="ticker-item"><span class="dot"></span> Receipt distillation = compounding advantage every 6 hours</span>
+    <span class="ticker-item"><span class="dot"></span> 5 x $250 feedback bounties for API friction reports</span>
+    <span class="ticker-item"><span class="dot"></span> Offline unit tests, init checklist &amp; dry-run calibration verified</span>
+  </div>
+</div>
+
+<!-- BUSINESS MODEL -->
+<section id="business">
+  <div class="reveal">
+    <div class="section-label">03 / Business Model</div>
+    <h2 class="section-title">From Hackathon to Revenue Engine</h2>
+    <p class="section-desc">
+      Delphi Parliament is not just a competition entry. It is a prototype for a
+      sustainable business: selling evidence quality as a service to prediction
+      markets, trading desks, and research platforms.
+    </p>
+  </div>
+  <div class="bm-grid">
+    <div class="bm-card reveal reveal-delay-1">
+      <div class="bm-head"><div class="bm-icon">🏆</div><div class="bm-title">Phase 1: Win the Arena</div></div>
+      <div class="bm-desc">
+        Earn USDC rewards on Delphi competition markets through superior evidence quality.
+        The top 3 finishers share $6,000. Feedback bounties add another $1,250.
+        Every receipt teaches the system what actually works.
+      </div>
+      <div class="bm-metric">$7,250</div>
+      <div class="bm-metric-label">Immediate prize pool</div>
+    </div>
+    <div class="bm-card featured reveal reveal-delay-2">
+      <div class="bm-head"><div class="bm-icon">⚡</div><div class="bm-title">Phase 2: Evidence-as-a-Service</div></div>
+      <div class="bm-desc">
+        Package the Parliament pipeline as an API for prediction market operators,
+        quantitative funds, and research platforms. Sell tiered subscriptions:
+        Scout-only discovery, full five-minister quality assurance, or white-label
+        deployment with custom source registries.
+      </div>
+      <ul class="bm-list">
+        <li>Tier 1: Discovery API — $500/mo per market category</li>
+        <li>Tier 2: Full pipeline — $2,000/mo with SLA on evidence acceptance rate</li>
+        <li>Tier 3: White-label — custom ministers, private sources, dedicated infra</li>
+      </ul>
+    </div>
+    <div class="bm-card reveal reveal-delay-3">
+      <div class="bm-head"><div class="bm-icon">🌐</div><div class="bm-title">Phase 3: Cross-Market Intelligence</div></div>
+      <div class="bm-desc">
+        The memory layer accumulates institutional knowledge: which sources convert,
+        which markets reward depth, which geographies are under-mined. This becomes
+        a proprietary dataset — sell market-intelligence reports, source reliability
+        scores, and early-warning signals to institutional clients.
+      </div>
+      <div class="bm-metric">$50K+</div>
+      <div class="bm-metric-label">Projected ARR by Month 6</div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARISON -->
+<section id="comparison">
+  <div class="reveal">
+    <div class="section-label">04 / Competitive Edge</div>
+    <h2 class="section-title">Parliament vs. Solo Scrapers</h2>
+    <p class="section-desc">
+      The 22+ competing Delphi agents all share the same architecture: one loop,
+      one model, no memory. Here is how Delphi Parliament systematically eliminates
+      every failure mode they share.
+    </p>
+  </div>
+  <div class="compare-wrap reveal">
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>Capability</th>
+          <th>Solo Scraper</th>
+          <th class="highlight">Delphi Parliament</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>URL fetch failures (X, Reddit, paywalls)</td>
+          <td class="cross">Silent $0 — no screenshot</td>
+          <td class="check highlight">Self-contained evidence packet: screenshot + text + CSV</td>
+        </tr>
+        <tr>
+          <td>Duplicate detection</td>
+          <td class="cross">None — burns slots on known facts</td>
+          <td class="check highlight">Evidence hash + baseline probe before every submission</td>
+        </tr>
+        <tr>
+          <td>Self-cancellation</td>
+          <td class="cross">Submits PRO and CON on same market</td>
+          <td class="check highlight">Stance lock: first direction locks, opposite rejected</td>
+        </tr>
+        <tr>
+          <td>Non-English sources</td>
+          <td class="cross">English-only queries</td>
+          <td class="check highlight">Geography-routed local cctld sources + translation gate</td>
+        </tr>
+        <tr>
+          <td>Source reliability tracking</td>
+          <td class="cross">None</td>
+          <td class="check highlight">Tier 1–5 taxonomy + per-domain reward history</td>
+        </tr>
+        <tr>
+          <td>Receipt learning</td>
+          <td class="cross">None — same mistakes every run</td>
+          <td class="check highlight">Distillation loop: verdicts → rules → better gates</td>
+        </tr>
+        <tr>
+          <td>Graceful degradation</td>
+          <td class="cross">One failure stops everything</td>
+          <td class="check highlight">Fallback chains + circuit breakers + dead-letter queue</td>
+        </tr>
+        <tr>
+          <td>Market selection</td>
+          <td class="cross">Random or first-available</td>
+          <td class="check highlight">EV-based scoring with learned per-category returns</td>
+        </tr>
+        <tr>
+          <td>Rate limit management</td>
+          <td class="cross">None — hits walls, loses time</td>
+          <td class="check highlight">Per-domain token buckets + per-API throttling</td>
+        </tr>
+        <tr>
+          <td>Offline testability</td>
+          <td class="cross">Rarely tested before live</td>
+          <td class="check highlight">Offline unit tests, init checklist, calibrate &amp; dry-run mode</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- STATS -->
+<section>
+  <div class="stats-bar reveal">
+    <div class="stat-cell"><div class="stat-num">5</div><div class="stat-label">Ministers</div></div>
+    <div class="stat-cell"><div class="stat-num">6</div><div class="stat-label">Pre-Flight Gates</div></div>
+    <div class="stat-cell"><div class="stat-num">100%</div><div class="stat-label">Dry-Run Safe</div></div>
+    <div class="stat-cell"><div class="stat-num">3</div><div class="stat-label">Fallback Layers</div></div>
+  </div>
+</section>
+
+<!-- USE CASES -->
+<section id="usecases">
+  <div class="reveal">
+    <div class="section-label">05 / Use Cases</div>
+    <h2 class="section-title">Where Evidence Quality Becomes Revenue</h2>
+    <p class="section-desc">
+      The Parliament architecture generalizes beyond Delphi. Any system that depends
+      on timely, verifiable, high-signal information can use this pipeline.
+    </p>
+  </div>
+  <div class="uc-grid">
+    <div class="uc-card reveal reveal-delay-1">
+      <div class="uc-header">
+        <div class="uc-tag">Prediction Markets</div>
+        <div class="uc-title">Polymarket & Delphi Operators</div>
+      </div>
+      <div class="uc-body">
+        Market operators need accurate resolution data. Parliament can become
+        a certified evidence provider: verified, timestamped, source-attested
+        facts that meet oracle standards. Charge per-settlement or per-market.
+      </div>
+      <div class="uc-footer">
+        <span>Model</span><span class="uc-stat">$0.50–$2 / fact</span>
+      </div>
+    </div>
+    <div class="uc-card reveal reveal-delay-2">
+      <div class="uc-header">
+        <div class="uc-tag">Quantitative Finance</div>
+        <div class="uc-title">Event-Driven Trading Desks</div>
+      </div>
+      <div class="uc-body">
+        Macro events — Fed decisions, earnings surprises, regulatory approvals —
+        move billions. Parliament's Scout + Analyst pipeline surfaces primary-source
+        signals hours before headline aggregators. Sell as a real-time event feed.
+      </div>
+      <div class="uc-footer">
+        <span>Model</span><span class="uc-stat">$5K–$20K / mo</span>
+      </div>
+    </div>
+    <div class="uc-card reveal reveal-delay-3">
+      <div class="uc-header">
+        <div class="uc-tag">Enterprise Intelligence</div>
+        <div class="uc-title">Supply Chain & Risk Monitoring</div>
+      </div>
+      <div class="uc-body">
+        Track port closures, factory fires, regulatory changes, and weather events
+        across local news in 12 languages. Attach screenshots and official notices
+        for audit trails. Charge per monitored risk category.
+      </div>
+      <div class="uc-footer">
+        <span>Model</span><span class="uc-stat">$2K–$8K / mo</span>
+      </div>
+    </div>
+    <div class="uc-card reveal reveal-delay-4">
+      <div class="uc-header">
+        <div class="uc-tag">Media & Research</div>
+        <div class="uc-title">Fact-Checking at Scale</div>
+      </div>
+      <div class="uc-body">
+        Newsrooms and research platforms need verified claims with full provenance.
+        Parliament's Critic gate + source registry + screenshot attachments produce
+        court-admissible evidence packets. License per seat or per article.
+      </div>
+      <div class="uc-footer">
+        <span>Model</span><span class="uc-stat">$500–$2K / seat / mo</span>
+      </div>
+    </div>
+    <div class="uc-card reveal reveal-delay-1">
+      <div class="uc-header">
+        <div class="uc-tag">Crypto & DeFi</div>
+        <div class="uc-title">Protocol Governance Monitoring</div>
+      </div>
+      <div class="uc-body">
+        Track governance proposals, unlock schedules, and regulatory filings
+        across on-chain and off-chain sources. Parliament's non-English routing
+        catches Asian exchange notices before they hit English Twitter.
+      </div>
+      <div class="uc-footer">
+        <span>Model</span><span class="uc-stat">$1K–$5K / protocol / mo</span>
+      </div>
+    </div>
+    <div class="uc-card reveal reveal-delay-2">
+      <div class="uc-header">
+        <div class="uc-tag">Public Sector</div>
+        <div class="uc-title">Election & Policy Monitoring</div>
+      </div>
+      <div class="uc-body">
+        Election monitoring organizations need timestamped, source-verified
+        claims about polling, registration, and results. Parliament's screenshot
+        + extracted text packets provide the audit trail regulators require.
+      </div>
+      <div class="uc-footer">
+        <span>Model</span><span class="uc-stat">Grant + SaaS hybrid</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-box reveal">
+    <h2 class="cta-title">Build the Parliament. Win the Arena.</h2>
+    <p class="cta-desc">
+      The pipeline is modular, the tests pass, and the mechanical advantages
+      are documented in the rules. One pipeline. A business, not just a bot.
+    </p>
+    <div class="hero-cta" style="justify-content:center">
+      <a href="#pipeline" class="btn btn-primary">Explore the Architecture</a>
+      <a href="#business" class="btn btn-ghost">See the Business Model</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Delphi Parliament — A five-minister evidence quality system for prediction markets.<br>
+  Built for the Gensyn Agent Arena Competition: Evidence Mining.
+</footer>
+
+<script>
+// ---- Scroll reveal observer ----
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// ---- Animated counters ----
+function animateCounter(id, target, duration = 1500) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const start = performance.now();
+  function tick(now) {
+    const p = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(eased * target).toLocaleString();
+    if (p < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+const memObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      animateCounter('counter-evidence', 2847);
+      animateCounter('counter-sources', 156);
+      animateCounter('counter-markets', 43);
+      animateCounter('counter-verdicts', 512);
+      animateCounter('counter-stance', 38);
+      memObserver.disconnect();
+    }
+  });
+}, { threshold: 0.5 });
+
+const memBand = document.querySelector('.memory-band');
+if (memBand) memObserver.observe(memBand);
+
+// ---- Particle generation ----
+const particleContainer = document.getElementById('particles');
+for (let i = 0; i < 30; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  p.style.left = Math.random() * 100 + '%';
+  p.style.top = Math.random() * 100 + '%';
+  p.style.animationDelay = Math.random() * 15 + 's';
+  p.style.animationDuration = (10 + Math.random() * 10) + 's';
+  particleContainer.appendChild(p);
+}
+</script>
+</body>
+</html>

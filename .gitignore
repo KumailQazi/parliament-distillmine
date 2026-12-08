@@ -1,0 +1,39 @@
+# Secrets & local environment
+.env
+.env.*
+!.env.example
+
+# Python environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Local runtime data, SQLite databases, logs & generated artifacts
+data/
+artifacts/
+logs/
+*.db
+*.sqlite
+*.sqlite3
+*.jsonl
+*.log
+
+# Downloaded archives & reference/unpacked scratch directories
+*.zip
+delphi-parliament/
+parliament_distillmine_v1.0.0/
+IMPLEMENTATION_PLAN.md
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
