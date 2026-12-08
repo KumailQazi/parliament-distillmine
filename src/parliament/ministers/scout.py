@@ -274,6 +274,172 @@ class ScoutMinister:
                     )
             except Exception:
                 pass
+        if "drupal" in q:
+            url = "https://updates.drupal.org/release-history/drupal/current"
+            try:
+                resp = httpx.get(url, timeout=15.0, headers={"User-Agent": "ParliamentDistillMine/0.1.0"})
+                if resp.status_code == 200:
+                    soup = BeautifulSoup(resp.text, "xml")
+                    rels = [
+                        f"{r.find('version').get_text(strip=True)} ({r.find('date').get_text(strip=True) if r.find('date') else ''})"
+                        for r in soup.find_all("release")[:8]
+                        if r.find("version")
+                    ]
+                    out.append(
+                        ScoutBrief(
+                            market_address=market.market_address,
+                            source_url="https://www.drupal.org/project/drupal/releases",
+                            title="Drupal Official Release History XML",
+                            raw_excerpt="Latest Drupal core releases: " + "; ".join(rels),
+                            requires_browser_capture=False,
+                        )
+                    )
+            except Exception:
+                pass
+        if "usdm" in q or "drought" in q:
+            aoi = "IL" if "illinois" in q else ("MS" if "mississippi" in q else "")
+            if aoi:
+                url = (
+                    f"https://usdmdataservices.unl.edu/api/StateStatistics/"
+                    f"GetDroughtSeverityStatisticsByAreaPercent?aoi={aoi}&startdate=11/25/2026&enddate=12/09/2026&statisticsType=1"
+                )
+                try:
+                    resp = httpx.get(url, timeout=15.0, headers={"User-Agent": "ParliamentDistillMine/0.1.0"})
+                    if resp.status_code == 200:
+                        out.append(
+                            ScoutBrief(
+                                market_address=market.market_address,
+                                source_url=url,
+                                title=f"USDM Official State Drought Statistics ({aoi})",
+                                raw_excerpt=f"USDM {aoi} latest stats: " + str(resp.json()[:4]),
+                                requires_browser_capture=False,
+                            )
+                        )
+                except Exception:
+                    pass
+        if "central park" in q or "nws" in q:
+            url = "https://api.weather.gov/gridpoints/OKX/33,37/forecast"
+            try:
+                resp = httpx.get(url, timeout=15.0, headers={"User-Agent": "ParliamentDistillMine/0.1.0"})
+                if resp.status_code == 200:
+                    periods = resp.json().get("properties", {}).get("periods", [])
+                    summary = "; ".join(
+                        f"{p.get('name')} ({p.get('startTime')}): {p.get('temperature')}°{p.get('temperatureUnit')} - {p.get('shortForecast')}"
+                        for p in periods[:8]
+                    )
+                    out.append(
+                        ScoutBrief(
+                            market_address=market.market_address,
+                            source_url=url,
+                            title="NWS OKX (Central Park NYC) Official 7-Day Forecast",
+                            raw_excerpt=summary[:1400],
+                            requires_browser_capture=False,
+                        )
+                    )
+            except Exception:
+                pass
+        if "ibge" in q or "ipca" in q:
+            url = "https://servicodados.ibge.gov.br/api/v3/agregados/1737/periodos/-3/variaveis/63?localidades=N1[all]"
+            try:
+                resp = httpx.get(url, timeout=15.0, headers={"User-Agent": "ParliamentDistillMine/0.1.0"})
+                if resp.status_code == 200:
+                    out.append(
+                        ScoutBrief(
+                            market_address=market.market_address,
+                            source_url=url,
+                            title="IBGE Brazil IPCA Official API",
+                            raw_excerpt="IBGE IPCA recent monthly series: " + str(resp.json())[:1200],
+                            requires_browser_capture=False,
+                        )
+                    )
+            except Exception:
+                pass
+        if "eia" in q and "gas storage" in q:
+            url = "https://ir.eia.gov/ngs/ngs.html"
+            try:
+                resp = httpx.get(url, timeout=15.0, headers={"User-Agent": _BROWSER_UA})
+                if resp.status_code == 200:
+                    text = BeautifulSoup(resp.text, "html.parser").get_text(" ", strip=True)
+                    out.append(
+                        ScoutBrief(
+                            market_address=market.market_address,
+                            source_url=url,
+                            title="EIA Weekly Natural Gas Storage Report",
+                            raw_excerpt=text[:1400],
+                            requires_browser_capture=False,
+                        )
+                    )
+            except Exception:
+                pass
+        if "brighton" in q and "withdean" in q:
+            url = "https://present.brighton-hove.gov.uk/ieListMeetings.aspx?CommitteeId=117"
+            try:
+                resp = httpx.get(url, timeout=15.0, headers={"User-Agent": _BROWSER_UA}, follow_redirects=True)
+                if resp.status_code == 200:
+                    text = BeautifulSoup(resp.text, "html.parser").get_text(" ", strip=True)
+                    out.append(
+                        ScoutBrief(
+                            market_address=market.market_address,
+                            source_url=url,
+                            title="Brighton & Hove City Council Cabinet Agenda",
+                            raw_excerpt=text[:1500],
+                            requires_browser_capture=False,
+                        )
+                    )
+            except Exception:
+                pass
+        if "uk ons" in q and "gdp" in q:
+            url = "https://www.ons.gov.uk/economy/grossdomesticproductgdp/bulletins/gdpmonthlyestimateuk/latest"
+            try:
+                resp = httpx.get(url, timeout=15.0, headers={"User-Agent": _BROWSER_UA}, follow_redirects=True)
+                if resp.status_code == 200:
+                    text = BeautifulSoup(resp.text, "html.parser").get_text(" ", strip=True)
+                    out.append(
+                        ScoutBrief(
+                            market_address=market.market_address,
+                            source_url=url,
+                            title="UK ONS Monthly GDP Estimate Latest Bulletin",
+                            raw_excerpt=text[:1500],
+                            requires_browser_capture=False,
+                        )
+                    )
+            except Exception:
+                pass
+        if "bundestag" in q or "pflegeneuordnungsgesetz" in q:
+            url = "https://www.bundestag.de/tagesordnung"
+            try:
+                resp = httpx.get(url, timeout=15.0, headers={"User-Agent": _BROWSER_UA}, follow_redirects=True)
+                if resp.status_code == 200:
+                    text = BeautifulSoup(resp.text, "html.parser").get_text(" ", strip=True)
+                    out.append(
+                        ScoutBrief(
+                            market_address=market.market_address,
+                            source_url=url,
+                            title="Deutscher Bundestag Tagesordnung (Agenda)",
+                            raw_excerpt=text[:1500],
+                            language="de",
+                            requires_browser_capture=False,
+                        )
+                    )
+            except Exception:
+                pass
+        if "riigikogu" in q or "1037 se" in q:
+            url = "https://www.riigikogu.ee/en/"
+            try:
+                resp = httpx.get(url, timeout=15.0, headers={"User-Agent": _BROWSER_UA}, follow_redirects=True)
+                if resp.status_code == 200:
+                    text = BeautifulSoup(resp.text, "html.parser").get_text(" ", strip=True)
+                    out.append(
+                        ScoutBrief(
+                            market_address=market.market_address,
+                            source_url=url,
+                            title="Riigikogu (Parliament of Estonia) Official Portal",
+                            raw_excerpt=text[:1500],
+                            requires_browser_capture=False,
+                        )
+                    )
+            except Exception:
+                pass
         return out
 
     def _search_rss(self, market: MarketInfo, max_results: int = 2) -> List[ScoutBrief]:

@@ -23,16 +23,31 @@ class SynthesistMinister:
 
     def package_brief(self, market: MarketInfo, brief: ScoutBrief) -> EvidenceBundle:
         """Package raw ScoutBrief into Basic-Fetch Bypass artifacts + manifest.json."""
-        fp = compute_claim_fingerprint(market.market_address, brief.raw_excerpt[:300], brief.source_url)
-        idem_key = hashlib.sha256(f"{market.market_address}:{fp}".encode("utf-8")).hexdigest()[:32]
+        fp = claim_fp_raw = compute_claim_fingerprint(market.market_address, brief.raw_excerpt[:300], brief.source_url)
+        mode_tag = "png" if brief.requires_browser_capture else "txt"
+        idem_key = hashlib.sha256(f"{market.market_address}:{claim_fp_raw}:{mode_tag}".encode("utf-8")).hexdigest()[:32]
 
-        attachments: List[Path] = capture_evidence_artifacts(
-            url=brief.source_url,
-            excerpt_text=brief.raw_excerpt,
-            artifacts_dir=self.settings.artifacts_dir,
-            market_address=market.market_address,
-            memory=self.memory,
-        )
+        if brief.requires_browser_capture:
+            attachments: List[Path] = capture_evidence_artifacts(
+                url=brief.source_url,
+                excerpt_text=brief.raw_excerpt,
+                artifacts_dir=self.settings.artifacts_dir,
+                market_address=market.market_address,
+                memory=self.memory,
+            )
+            png_files = [p for p in attachments if p.suffix.lower() == ".png"]
+            selected_attachments = png_files[:1] if png_files else attachments[:1]
+        else:
+            # Clean APIs/HTML fetch directly; keep payload lightweight with source_extract.txt
+            txt_dir = self.settings.artifacts_dir / market.market_address[:16] / idem_key[:12]
+            txt_dir.mkdir(parents=True, exist_ok=True)
+            txt_path = txt_dir / "source_extract.txt"
+            txt_path.write_text(
+                f"SOURCE_URL: {brief.source_url}\nCAPTURED_AT_UTC: {datetime.now(timezone.utc).isoformat()}\n\n{brief.raw_excerpt.strip()}\n",
+                encoding="utf-8",
+            )
+            attachments = [txt_path]
+            selected_attachments = [txt_path]
 
         # Write auditable manifest.json alongside artifacts (kept local; Delphi limit is 3 files)
         manifest_dir = (
@@ -69,11 +84,6 @@ class SynthesistMinister:
             f"### Verbatim Excerpt\n"
             f"> {brief.raw_excerpt[:1000].strip()}\n"
         )
-
-        # Delphi caps each submission at 3 items total: 1 note + 1 link + at most 1 file.
-        # Prefer PNG screenshot if captured; otherwise attach source_extract.txt.
-        png_files = [p for p in attachments if p.suffix.lower() == ".png"]
-        selected_attachments = png_files[:1] if png_files else attachments[:1]
 
         return EvidenceBundle(
             market_address=market.market_address,

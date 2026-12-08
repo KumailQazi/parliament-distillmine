@@ -144,7 +144,8 @@ class CriticMinister:
             f"Packaged Note:\n{packet_note}\n\n"
             "Evaluate:\n"
             "1. Does a frontier forecaster ALREADY know this fact without seeing the submission?\n"
-            "2. If not, how much would this packaged evidence move P(YES) in absolute terms (0.00 to 0.50)?\n"
+            "2. Is the claim 100% directly supported by the excerpt WITHOUT extrapolating a partial time window into a future NO/YES?\n"
+            "3. If yes to (2) and no to (1), how much would this packaged evidence move P(YES) in absolute terms (0.00 to 0.50)?\n"
             "Respond strictly as JSON: "
             "{baseline_already_knows: bool, estimated_delta_p: float, approve: bool, reason: str}"
         )

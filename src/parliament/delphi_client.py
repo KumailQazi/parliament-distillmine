@@ -100,13 +100,16 @@ class DelphiClient:
 
     def list_submissions(self) -> List[SubmissionReceipt]:
         payload = self._request("GET", "/v1/submissions")
-        raw_items = payload.get("data", payload.get("submissions", []))
+        raw_items = payload.get("items", payload.get("data", payload.get("submissions", [])))
         return [self._parse_receipt(item) for item in raw_items]
 
     def get_submission(self, submission_id: str) -> SubmissionReceipt:
         payload = self._request("GET", f"/v1/submissions/{submission_id}")
         item = payload.get("data", payload)
         return self._parse_receipt(item)
+
+    def retry_submission(self, submission_id: str) -> Dict[str, Any]:
+        return self._request("POST", f"/v1/submissions/{submission_id}/retry")
 
     def get_entry_state(self, submission_id: str) -> Dict[str, Any]:
         return self._request("GET", f"/v1/submissions/{submission_id}/state")
@@ -190,13 +193,27 @@ class DelphiClient:
 
     @staticmethod
     def _parse_receipt(item: Dict[str, Any]) -> SubmissionReceipt:
+        markets = item.get("markets") or []
+        m0 = markets[0] if markets and isinstance(markets[0], dict) else {}
+        verdict = m0.get("verdict") or item.get("verdict")
+        rationale = (
+            m0.get("reason")
+            or m0.get("manipulationCategory")
+            or item.get("rationale")
+            or item.get("reasoning")
+        )
+        raw_bounty = m0.get("bounty") or item.get("judgmentRewardUsdc") or item.get("rewardUsdc") or 0.0
+        bounty = raw_bounty.get("amount", 0.0) if isinstance(raw_bounty, dict) else raw_bounty
+        raw_settlement = m0.get("settlementUpTo") or item.get("settlementRewardUsdc") or 0.0
+        settlement = raw_settlement.get("amount", 0.0) if isinstance(raw_settlement, dict) else raw_settlement
+        market_addr = m0.get("marketAddress") or item.get("marketAddress") or ""
         return SubmissionReceipt(
             submission_id=str(item.get("id") or item.get("submissionId", "")),
-            market_address=str(item.get("marketAddress", "")),
+            market_address=str(market_addr),
             status=str(item.get("status", "unknown")),
-            verdict=item.get("verdict"),
-            rationale=item.get("rationale") or item.get("reasoning"),
-            judgment_reward_usdc=float(item.get("judgmentRewardUsdc", item.get("rewardUsdc", 0.0))),
-            settlement_reward_usdc=float(item.get("settlementRewardUsdc", 0.0)),
+            verdict=verdict,
+            rationale=rationale,
+            judgment_reward_usdc=float(bounty or 0.0),
+            settlement_reward_usdc=float(settlement or 0.0),
             raw_payload=item,
         )
