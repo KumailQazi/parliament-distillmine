@@ -140,7 +140,6 @@ uv run parliament export-feedback --out artifacts/arena_feedback_report.md
 .
 ├── pyproject.toml
 ├── .env.example
-├── IMPLEMENTATION_PLAN.md
 ├── skills/
 │   ├── delphi-judge-rules/SKILL.md     # Auto-updated judge rules
 │   ├── domain-playbooks/               # Crypto, economics, politics, sports, tech

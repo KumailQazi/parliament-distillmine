@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from parliament.utils.ratelimit import TokenBucket
+from parliament.utils.ratelimit import TokenBucket, acquire_for_api, acquire_for_url
 from parliament.utils.retry import CircuitBreaker, CircuitOpen, DeadLetterQueue, retry
 
 
@@ -54,3 +54,8 @@ def test_dead_letter_queue_persists_entries(tmp_path: Path) -> None:
     assert len(items) == 2
     assert items[0]["stage"] == "scout"
     assert items[1]["stage"] == "capture"
+
+
+def test_acquire_for_api_and_url() -> None:
+    assert acquire_for_api("test_delphi_api_unit", rate_per_min=60, burst=2, timeout=0.05) is True
+    assert acquire_for_url("https://bls.gov/cpi", rate_per_min=60, burst=2, timeout=0.05) is True
